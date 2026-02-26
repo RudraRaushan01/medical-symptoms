@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Symptom Checker — Educational health guidance tool. Not a medical device." />
+  <title>AI Symptom Checker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">🩺</div>
+      <span class="header-title" data-i18n="appTitle">AI Symptom Checker</span>
+    </div>
+    <div class="header-actions">
+      <!-- History button -->
+      <button class="btn-icon" id="history-btn" aria-label="View History" title="Check History">
+        📋 <span class="btn-icon-label" data-i18n="historyLabel">History</span>
+      </button>
+      <!-- Dark mode toggle -->
+      <button class="btn-icon" id="dark-mode-btn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+        🌙 <span class="btn-icon-label" data-i18n="darkMode">Dark Mode</span>
+      </button>
+      <!-- Language toggle -->
+      <button class="lang-toggle" id="lang-toggle" aria-label="Switch Language">हिंदी</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       EMERGENCY ALERT PANEL (hidden by default)
+  ══════════════════════════════════════════ -->
+  <div class="emergency-alert-panel" id="emergency-alert" role="alert" aria-live="assertive" style="display:none;">
+    <div class="emergency-alert-inner">
+      <div class="emergency-alert-icon">🚨</div>
+      <div class="emergency-alert-body">
+        <strong class="emergency-alert-title" data-i18n="emergencyAlertTitle">⚠️ URGENT — Seek Emergency Care</strong>
+        <p class="emergency-alert-msg" data-i18n="emergencyAlertMsg">Your selected symptoms may indicate a serious medical emergency. Please call emergency services or go to the nearest hospital immediately.</p>
+      </div>
+      <a href="tel:112" class="btn-emergency-call" data-i18n="emergencyCallBtn">📞 Call Emergency</a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       HISTORY PANEL (slide-in drawer)
+  ══════════════════════════════════════════ -->
+  <div class="history-panel" id="history-panel" aria-label="Check History" role="dialog" aria-hidden="true">
+    <div class="history-panel-header">
+      <h2 class="history-panel-title" data-i18n="historyTitle">Previous Checks</h2>
+      <div class="history-panel-actions">
+        <button class="btn-history-clear" id="history-clear-btn" data-i18n="historyClear">Clear History</button>
+        <button class="btn-icon" id="history-close-btn" aria-label="Close history">✕</button>
+      </div>
+    </div>
+    <div class="history-list" id="history-list">
+      <p class="history-empty" data-i18n="historyEmpty">No history yet. Your checks will appear here.</p>
+    </div>
+  </div>
+  <div class="history-overlay" id="history-overlay"></div>
+
+  <!-- ══════════════════════════════════════════
+       DISEASE INFO MODAL
+  ══════════════════════════════════════════ -->
+  <div class="disease-modal-overlay" id="disease-modal-overlay" role="dialog" aria-modal="true" aria-label="Disease Information" style="display:none;">
+    <div class="disease-modal">
+      <div class="disease-modal-header">
+        <span class="disease-modal-icon" id="modal-icon">🏥</span>
+        <h2 class="disease-modal-title" id="modal-title">Condition Details</h2>
+        <button class="disease-modal-close" id="modal-close-btn" aria-label="Close" data-i18n="closeModal">✕ Close</button>
+      </div>
+      <div class="disease-modal-body">
+        <div class="disease-section">
+          <h3 class="disease-section-title" data-i18n="diseaseDescription">About This Condition</h3>
+          <p class="disease-section-text" id="modal-description"></p>
+        </div>
+        <div class="disease-section">
+          <h3 class="disease-section-title" data-i18n="diseaseCauses">Common Causes</h3>
+          <p class="disease-section-text" id="modal-causes"></p>
+        </div>
+        <div class="disease-section">
+          <h3 class="disease-section-title" data-i18n="diseaseHomeCare">Home Care</h3>
+          <p class="disease-section-text" id="modal-homecare"></p>
+        </div>
+        <div class="disease-section">
+          <h3 class="disease-section-title" data-i18n="diseaseWhenDoctor">When to See a Doctor</h3>
+          <p class="disease-section-text" id="modal-doctor"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════ -->
+  <main>
+
+    <!-- ── SCREEN 1: HOME ──────────────────── -->
+    <section class="screen" id="home-screen" role="main" aria-label="Home">
+      <div class="home-hero">
+        <div class="home-icon-wrap">🩺</div>
+
+        <h1 class="home-title">
+          <span data-i18n="appTitle">AI</span>
+          <em> Symptom </em>Checker
+        </h1>
+        <p class="home-subtitle" data-i18n="appSubtitle">
+          Get educational health guidance based on your symptoms
+        </p>
+
+        <p class="home-tagline" data-i18n="homeTagline">Quick, private, and available in English &amp; Hindi</p>
+
+        <button class="btn-start" id="start-btn" aria-label="Start Symptom Check">
+          <span data-i18n="startBtn">Start Symptom Check</span>
+          <span class="btn-start-arrow">→</span>
+        </button>
+
+        <!-- Trust badges -->
+        <div class="trust-badges">
+          <div class="badge"><span class="badge-icon">🔒</span><span class="badge-text" data-i18n="privateLabel">100% Private</span></div>
+          <div class="badge"><span class="badge-icon">📱</span><span class="badge-text" data-i18n="offlineLabel">Offline Ready</span></div>
+          <div class="badge"><span class="badge-icon">✓</span><span class="badge-text" data-i18n="noSignupLabel">No Sign-up</span></div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="how-it-works reveal">
+        <h2 class="section-heading" data-i18n="howItWorks">How It Works</h2>
+        <div class="steps-container">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-title" data-i18n="step1Title">Tell Us Your Symptoms</div>
+            <div class="step-desc" data-i18n="step1Desc">Select from a comprehensive list of symptoms you're experiencing</div>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-title" data-i18n="step2Title">Smart Analysis</div>
+            <div class="step-desc" data-i18n="step2Desc">Our AI analyzes 22+ health conditions based on your input</div>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-title" data-i18n="step3Title">Get Guidance</div>
+            <div class="step-desc" data-i18n="step3Desc">Receive home care tips and know when to see a doctor</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature highlights -->
+      <div class="home-features reveal">
+        <div class="feature-card"><span class="feature-icon">🔍</span><div class="feature-title" data-i18n="featureSmartAnalysis">Smart Analysis</div><div class="feature-desc" data-i18n="featureSmartAnalysisDesc">Matches your symptoms against 22+ conditions using built-in logic.</div></div>
+        <div class="feature-card"><span class="feature-icon">🌐</span><div class="feature-title" data-i18n="featureBilingual">Bilingual</div><div class="feature-desc" data-i18n="featureBilingualDesc">Full English &amp; Hindi support. Switch instantly with one tap.</div></div>
+        <div class="feature-card"><span class="feature-icon">🔒</span><div class="feature-title" data-i18n="featurePrivate">100% Private</div><div class="feature-desc" data-i18n="featurePrivateDesc">No login, no data sent anywhere. Everything stays on your device.</div></div>
+        <div class="feature-card"><span class="feature-icon">📱</span><div class="feature-title" data-i18n="featureOffline">Works Offline</div><div class="feature-desc" data-i18n="featureOfflineDesc">Open the app once and it works even without internet.</div></div>
+      </div>
+
+      <!-- Quick disclaimer -->
+      <div class="disclaimer-section reveal">
+        <div class="disclaimer-icon">⚠️</div>
+        <div class="disclaimer-content">
+          <h3 class="disclaimer-heading" data-i18n="disclaimerHeading">Important Note</h3>
+          <p class="disclaimer-text" data-i18n="disclaimerText">This tool provides <strong>educational guidance only</strong> and is not a medical device. Always consult a qualified healthcare professional for medical diagnosis and treatment.</p>
+        </div>
+      </div>
+    </section><!-- /#home-screen -->
+
+    <!-- ── SCREEN 2: FORM ──────────────────── -->
+    <section class="screen" id="form-screen" role="main" aria-label="Symptom Form">
+
+      <div class="form-card">
+        <h2 class="form-title" data-i18n="formTitle">Tell Us How You Feel</h2>
+
+        <!-- User Info Section -->
+        <div class="form-section-group">
+          <h3 class="form-section-title" data-i18n="yourInformation">Your Information</h3>
+
+          <!-- Age -->
+          <div class="form-section">
+            <label class="form-label" for="age-input">
+              <span data-i18n="age">Your Age</span>
+              <span class="form-required">*</span>
+            </label>
+            <input type="number" id="age-input" class="form-input" min="1" max="120" data-i18n="agePlaceholder" placeholder="Enter your age" inputmode="numeric" aria-required="true" />
+          </div>
+
+          <!-- Gender -->
+          <div class="form-section">
+            <span class="form-label">
+              <span data-i18n="gender">Gender</span>
+              <span class="form-required">*</span>
+            </span>
+            <div class="gender-group" role="group" aria-label="Gender">
+              <input type="radio" name="gender" id="gender-male"   value="male"   class="gender-option" />
+              <label class="gender-label" for="gender-male"><span class="g-icon">👨</span><span data-i18n="male">Male</span></label>
+
+              <input type="radio" name="gender" id="gender-female" value="female" class="gender-option" />
+              <label class="gender-label" for="gender-female"><span class="g-icon">👩</span><span data-i18n="female">Female</span></label>
+
+              <input type="radio" name="gender" id="gender-other"  value="other"  class="gender-option" />
+              <label class="gender-label" for="gender-other"><span class="g-icon">🧑</span><span data-i18n="other">Other</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vital Signs -->
+        <div class="form-section-group">
+          <h3 class="form-section-title" data-i18n="vitalSigns">Vital Signs (Optional)</h3>
+          <div class="vital-signs-grid">
+            <div class="form-section">
+              <label class="form-label" for="temperature-input" data-i18n="temperatureLabel">Temperature (°C)</label>
+              <input type="number" id="temperature-input" class="form-input" min="35" max="42" step="0.1" data-i18n="temperaturePlaceholder" placeholder="e.g., 37.5" aria-label="Body temperature" />
+            </div>
+            <div class="form-section">
+              <label class="form-label" for="blood-pressure-input" data-i18n="bloodPressureLabel">Blood Pressure (systolic)</label>
+              <input type="number" id="blood-pressure-input" class="form-input" min="60" max="250" data-i18n="bloodPressurePlaceholder" placeholder="e.g., 120" aria-label="Blood pressure" />
+            </div>
+            <div class="form-section">
+              <label class="form-label" for="pulse-input" data-i18n="pulseLabel">Pulse (bpm)</label>
+              <input type="number" id="pulse-input" class="form-input" min="30" max="200" data-i18n="pulsePlaceholder" placeholder="e.g., 72" aria-label="Heart rate" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Symptoms Section -->
+        <div class="form-section-group">
+          <h3 class="form-section-title" data-i18n="yourSymptoms">Your Symptoms</h3>
+
+          <!-- Category filter tabs -->
+          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Symptom Categories">
+            <button class="cat-tab active" data-cat="all"           role="tab" aria-selected="true"  data-i18n="categoryAll">All</button>
+            <button class="cat-tab"        data-cat="general"       role="tab" aria-selected="false" data-i18n="categoryGeneral">General</button>
+            <button class="cat-tab"        data-cat="respiratory"   role="tab" aria-selected="false" data-i18n="categoryRespiratory">Respiratory</button>
+            <button class="cat-tab"        data-cat="digestive"     role="tab" aria-selected="false" data-i18n="categoryDigestive">Digestive</button>
+            <button class="cat-tab"        data-cat="neurological"  role="tab" aria-selected="false" data-i18n="categoryNeurological">Neurological</button>
+            <button class="cat-tab"        data-cat="cardiac"       role="tab" aria-selected="false" data-i18n="categoryCardiac">Cardiac</button>
+            <button class="cat-tab"        data-cat="skin"          role="tab" aria-selected="false" data-i18n="categorySkin">Skin</button>
+          </div>
+
+          <!-- Symptom Search + Voice -->
+          <div class="form-section">
+            <label class="form-label" for="symptom-search">
+              <span data-i18n="symptomSearch">Search Symptoms</span>
+            </label>
+            <div class="symptom-search-wrap">
+              <span class="symptom-search-icon">🔍</span>
+              <input type="search" id="symptom-search" class="symptom-search-input" data-i18n="symptomSearchPlaceholder" placeholder="Type or speak symptoms..." autocomplete="off" aria-label="Search symptoms" />
+              <!-- Voice input button -->
+              <button class="btn-voice" id="voice-btn" aria-label="Voice input" title="Speak your symptoms">
+                <span data-i18n="voiceBtn">🎙️ Speak</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Symptom Grid -->
+          <div class="form-section">
+            <span class="form-label">
+              <span data-i18n="selectSymptoms">Select Your Symptoms</span>
+              <span class="form-required">*</span>
+            </span>
+            <!-- Dynamically built by script.js buildSymptomGrid() -->
+            <div class="symptom-grid" id="symptom-grid" role="group" aria-label="Symptom selection">
+              <!-- Symptom checkboxes injected here -->
+            </div>
+            <div class="symptom-count" id="symptom-count"></div>
+          </div>
+
+          <!-- Symptom Details (Duration & Frequency) — shown once symptoms selected -->
+          <div class="form-section" id="symptom-details-section" style="display:none;">
+            <label class="form-label" for="symptom-duration" data-i18n="symptomDurationLabel">How long have you had these symptoms?</label>
+            <select id="symptom-duration" class="form-input">
+              <option value="" data-i18n="selectDuration">Select duration...</option>
+              <option value="lessThan24h" data-i18n="duration_lessThan24h">Less than 24 hours</option>
+              <option value="1to3days"    data-i18n="duration_1to3days">1-3 days</option>
+              <option value="4to7days"    data-i18n="duration_4to7days">4-7 days</option>
+              <option value="1to2weeks"   data-i18n="duration_1to2weeks">1-2 weeks</option>
+              <option value="2to4weeks"   data-i18n="duration_2to4weeks">2-4 weeks</option>
+              <option value="moreThan4weeks" data-i18n="duration_moreThan4weeks">More than 4 weeks</option>
+            </select>
+
+            <label class="form-label" for="symptom-frequency" style="margin-top:12px;" data-i18n="symptomFrequencyLabel">How often do they occur?</label>
+            <select id="symptom-frequency" class="form-input">
+              <option value="" data-i18n="selectFrequency">Select frequency...</option>
+              <option value="constant"     data-i18n="frequency_constant">Constant</option>
+              <option value="mostOfDay"    data-i18n="frequency_mostOfDay">Most of the day</option>
+              <option value="severalTimes" data-i18n="frequency_severalTimes">Several times a day</option>
+              <option value="intermittent" data-i18n="frequency_intermittent">Intermittent (on and off)</option>
+              <option value="occasional"   data-i18n="frequency_occasional">Occasional</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="form-section-group">
+          <h3 class="form-section-title" data-i18n="additionalInfo">Additional Information</h3>
+
+          <div class="form-section">
+            <label class="form-label" for="describe-input" data-i18n="describeFeeling">Describe How You Feel (Optional)</label>
+            <textarea id="describe-input" class="form-textarea" data-i18n="describeFeelPlaceholder" placeholder="Tell us more about your symptoms, when they started, medications you're taking, etc..." rows="4" aria-label="Describe your symptoms"></textarea>
+          </div>
+
+          <div class="form-section">
+            <label class="form-label" for="medical-history-input" data-i18n="medicalHistoryLabel">Medical History (Optional)</label>
+            <input type="text" id="medical-history-input" class="form-input" data-i18n="medicalHistoryPlaceholder" placeholder="e.g., diabetes, heart disease, asthma..." aria-label="Medical history" />
+          </div>
+
+          <div class="form-section">
+            <label class="form-label" for="medications-input" data-i18n="medicationsLabel">Current Medications (Optional)</label>
+            <input type="text" id="medications-input" class="form-input" data-i18n="medicationsPlaceholder" placeholder="e.g., aspirin, ibuprofen, antibiotics..." aria-label="Current medications" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button class="btn-check" id="check-btn" aria-label="Analyze symptoms" data-i18n="checkBtnAriaLabel">
+            <span data-i18n="checkBtn">Analyze Symptoms</span>
+          </button>
+          <button class="btn-reset" id="reset-btn" aria-label="Reset form" data-i18n="resetBtnAriaLabel">
+            <span data-i18n="resetBtn">Reset Form</span>
+          </button>
+        </div>
+
+      </div><!-- /.form-card -->
+    </section><!-- /#form-screen -->
+
+    <!-- ── SCREEN 3: RESULTS ───────────────── -->
+    <section class="screen" id="results-screen" role="main" aria-label="Results">
+
+      <div class="result-header">
+        <h2 class="result-title" data-i18n="resultsTitle">Your Analysis Results</h2>
+        <p class="result-subtitle" data-i18n="resultsSubtitle">Based on your reported symptoms</p>
+      </div>
+
+      <!-- !! DISCLAIMER — always visible !! -->
+      <div class="disclaimer-banner" role="alert" aria-live="polite">
+        <span id="disclaimer-text" data-i18n="disclaimer">⚠️ This tool is for educational purposes only and does NOT provide medical diagnosis. Always consult a qualified healthcare professional for medical advice.</span>
+      </div>
+
+      <!-- Overall Risk Level indicator -->
+      <div class="risk-level-card reveal" id="risk-level-card">
+        <div class="risk-icon" id="risk-icon">⚪</div>
+        <div class="risk-content">
+          <div class="risk-label" data-i18n="overallRisk">Overall Risk Level</div>
+          <div class="risk-value" id="risk-value">—</div>
+        </div>
+      </div>
+
+      <!-- Your Information Summary -->
+      <div class="info-summary reveal">
+        <div class="info-item"><span class="info-label" data-i18n="ageLabel">Age:</span><span class="info-value" id="result-age">-</span></div>
+        <div class="info-item"><span class="info-label" data-i18n="genderLabel">Gender:</span><span class="info-value" id="result-gender">-</span></div>
+        <div id="vital-signs-result" style="display:none;">
+          <div class="info-item" id="temp-result"></div>
+          <div class="info-item" id="bp-result"></div>
+          <div class="info-item" id="pulse-result"></div>
+        </div>
+      </div>
+
+      <!-- Reported symptoms -->
+      <div class="reported-symptoms reveal">
+        <div class="section-label" data-i18n="selectedSymptoms">Symptoms You Reported</div>
+        <div class="symptom-tags" id="symptom-tags"></div>
+        <div id="symptom-duration-display" style="margin-top:8px; font-size:0.9rem; color:var(--gray-600);"></div>
+      </div>
+
+      <!-- Possible conditions -->
+      <div class="reveal" style="margin-bottom: 8px;">
+        <div class="section-label" data-i18n="possibleConditions">Possible Conditions</div>
+      </div>
+      <div class="conditions-list" id="conditions-list"></div>
+
+      <!-- Advice cards -->
+      <div class="advice-grid reveal">
+        <div class="advice-card advice-card-home">
+          <span class="advice-icon">🏠</span>
+          <div class="advice-title" data-i18n="homeCare">Home Care Tips</div>
+          <div class="advice-text" id="home-care-text"></div>
+        </div>
+        <div class="advice-card advice-card-doctor">
+          <span class="advice-icon">👨‍⚕️</span>
+          <div class="advice-title" data-i18n="visitDoctor">When to Visit Doctor</div>
+          <div class="advice-text" id="doctor-text"></div>
+        </div>
+        <div class="advice-card advice-card-emergency">
+          <span class="advice-icon">🚨</span>
+          <div class="advice-title" data-i18n="emergency">Emergency Signs</div>
+          <div class="advice-text" id="emergency-text"></div>
+        </div>
+      </div><!-- /.advice-grid -->
+
+      <!-- Suggested Medicines -->
+      <div class="medicines-section reveal">
+        <h3 class="medicines-title" data-i18n="suggestedMedicines">💊 Suggested Medicines</h3>
+        <p class="medicines-disclaimer" data-i18n="medicinesDisclaimer">*These are general suggestions. Always consult a pharmacist or doctor before taking any medicine.</p>
+        <div class="medicines-list" id="medicines-list"></div>
+      </div>
+
+      <!-- Health Tips -->
+      <div class="health-tips reveal">
+        <h3 class="tips-title" data-i18n="generalHealthTips">💡 General Health Tips</h3>
+        <ul class="tips-list">
+          <li data-i18n="tip1">Stay hydrated - drink adequate water throughout the day</li>
+          <li data-i18n="tip2">Get proper rest and sleep for recovery</li>
+          <li data-i18n="tip3">Eat nutritious, easy-to-digest foods</li>
+          <li data-i18n="tip4">Monitor your symptoms and keep track of changes</li>
+          <li data-i18n="tip5">Avoid self-diagnosis and always consult healthcare professionals</li>
+        </ul>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <button class="btn-again" id="again-btn" data-i18n="checkAgainAriaLabel" aria-label="Check symptoms again">
+          <span data-i18n="checkAgain">Check Again</span>
+        </button>
+        <button class="btn-download" id="download-btn" data-i18n="downloadBtnAriaLabel" aria-label="Download results">
+          <span data-i18n="downloadBtn">📥 Download Results</span>
+        </button>
+        <button class="btn-back-home" id="back-home-btn" data-i18n="backHomeAriaLabel" aria-label="Go back to home">
+          <span data-i18n="backHome">← Back to Home</span>
+        </button>
+      </div>
+
+    </section><!-- /#results-screen -->
+
+  </main><!-- /main -->
+
+  <!-- ══════════════════════════════════════════
+       LOADING OVERLAY with PROGRESS STEPS
+  ══════════════════════════════════════════ -->
+  <div class="loading-overlay" id="loading-overlay" role="status" aria-label="Loading" aria-live="polite">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">
+      <span data-i18n="analyzing">Analyzing your symptoms</span><span class="loading-dots"></span>
+    </div>
+    <!-- Progress steps displayed sequentially during analysis -->
+    <div class="progress-steps" id="progress-steps">
+      <div class="progress-step" id="prog-step-1" data-i18n="progressStep1">Gathering case information</div>
+      <div class="progress-step" id="prog-step-2" data-i18n="progressStep2">Matching symptom patterns</div>
+      <div class="progress-step" id="prog-step-3" data-i18n="progressStep3">Calculating risk levels</div>
+      <div class="progress-step" id="prog-step-4" data-i18n="progressStep4">Generating health advice</div>
+      <div class="progress-step" id="prog-step-5" data-i18n="progressStep5">Finalizing results</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TOAST NOTIFICATIONS
+  ══════════════════════════════════════════ -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="app-footer">
+    <span data-i18n="madeWith">Made for educational purposes only • Not a medical device</span>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       AI ASSISTANT CHATBOT
+  ══════════════════════════════════════════ -->
+  <div class="ai-assistant-widget">
+    <button class="ai-chat-toggle" id="ai-chat-toggle" aria-label="Open AI Assistant" data-i18n="aiAssistantToggle">
+      <span class="ai-chat-icon">🤖</span>
+      <span class="ai-chat-label" data-i18n="aiAssistant">AI Assistant</span>
+    </button>
+
+    <div class="ai-chat-window" id="ai-chat-window">
+      <div class="ai-chat-header">
+        <span class="ai-chat-title" data-i18n="aiChatTitle">Health Assistant</span>
+        <button class="ai-chat-close" id="ai-chat-close" aria-label="Close chat" data-i18n="closeChat">✕</button>
+      </div>
+
+      <div class="ai-chat-messages" id="ai-chat-messages">
+        <div class="ai-message welcome">
+          <span data-i18n="aiWelcome">👋 Hi! I'm your AI Health Assistant. Ask me anything about symptoms, conditions, or medicines!</span>
+        </div>
+      </div>
+
+      <div class="ai-quick-replies" id="ai-quick-replies">
+        <button class="quick-reply-btn" data-question="symptom"   data-i18n="quickSymptom">Common Symptoms</button>
+        <button class="quick-reply-btn" data-question="condition" data-i18n="quickCondition">Learn Conditions</button>
+        <button class="quick-reply-btn" data-question="medicine"  data-i18n="quickMedicine">Medicine Info</button>
+        <button class="quick-reply-btn" data-question="guide"     data-i18n="quickGuide">How to Use</button>
+      </div>
+
+      <div class="ai-chat-input-wrap">
+        <input type="text" class="ai-chat-input" id="ai-chat-input" data-i18n="aiChatPlaceholder" placeholder="Ask a health question..." autocomplete="off" aria-label="Message input" />
+        <button class="ai-chat-send" id="ai-chat-send" aria-label="Send message" data-i18n="sendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCRIPTS — ORDER MATTERS
+       1. symptoms.js  → SYMPTOM_KEYS, CONDITIONS, analyzeSymptoms()
+       2. data/diseases.js  → DISEASE_INFO, getDiseaseInfo()
+       3. logic/analyzer.js → analyzeWithSeverity(), checkEmergency()
+       4. logic/history.js  → saveCheckToHistory(), getHistory()
+       5. logic/voice.js    → startVoiceInput()
+       6. script.js         → main app logic
+  ══════════════════════════════════════════ -->
+  <script src="symptoms.js"></script>
+  <script src="data/diseases.js"></script>
+  <script src="logic/analyzer.js"></script>
+  <script src="logic/history.js"></script>
+  <script src="logic/voice.js"></script>
+  <script src="script.js"></script>
+  <script src="ai-assistant.js"></script>
+
+</body>
+</html>
