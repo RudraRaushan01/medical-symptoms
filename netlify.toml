@@ -1,0 +1,3 @@
+[build]
+  publish = "files"
+  command = "echo 'No build required for static site'"
